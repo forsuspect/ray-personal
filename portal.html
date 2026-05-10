@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rayana Maria | SaaS Fitness Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        premium: {
+                            gold: '#D4AF37',
+                            black: '#0A0A0A',
+                            onyx: '#1A1A1A',
+                            beige: '#F5EBE0',
+                            rosegold: '#E7BCB1'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Cormorant Garamond', 'serif'],
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --glass-bg: rgba(26, 26, 26, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.05);
+        }
+        body { background-color: #050505; color: #F8F9FA; font-family: 'Inter', sans-serif; overflow-x: hidden; width: 100%; position: relative; }
+        .glass-card { background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); width: 100%; }
+        .sidebar-item.active { background: rgba(212, 175, 55, 0.1); color: #D4AF37; }
+        .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #1A1A1A; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
+        .animate-slide-up { animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px) scale(0.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Auth Guard (Hidden if Logged In) -->
+    <div id="loginSection" class="fixed inset-0 z-[100] bg-[#050505] flex items-center justify-center p-6 transition-all duration-500">
+        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-premium-gold/5 rounded-full blur-[120px]"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-premium-rosegold/5 rounded-full blur-[120px]"></div>
+
+        <div class="w-full max-w-md relative z-10 text-center md:mt-0 mt-[-18vh]">
+            <div class="mb-6 md:mb-12">
+                <img src="public/logo.png" alt="Logo" class="h-16 md:h-20 mx-auto brightness-0 invert opacity-90 mb-3 md:mb-6">
+                <span class="text-premium-gold uppercase tracking-[0.4em] text-[10px] font-bold block">Acesso Exclusivo</span>
+            </div>
+
+            <div class="glass-card p-10 md:p-14 rounded-[48px] shadow-2xl">
+                <form onsubmit="event.preventDefault(); handleLogin();" class="space-y-6">
+                    <input type="text" id="username" placeholder="USUÁRIO" class="w-full bg-white/5 border border-white/5 rounded-2xl px-6 py-4 outline-none focus:border-premium-gold transition-all text-white text-sm tracking-widest font-light uppercase">
+                    <input type="password" id="pass" placeholder="SENHA" class="w-full bg-white/5 border border-white/5 rounded-2xl px-6 py-4 outline-none focus:border-premium-gold transition-all text-white text-sm tracking-widest font-light">
+                    
+                    <div class="flex items-center justify-between px-2">
+                        <label class="flex items-center gap-3 cursor-pointer group">
+                            <input type="checkbox" id="rememberMe" class="hidden">
+                            <div class="w-5 h-5 border border-white/20 rounded-md flex items-center justify-center group-hover:border-premium-gold transition-colors">
+                                <div id="checkMark" class="w-2.5 h-2.5 bg-premium-gold rounded-sm opacity-0 transition-opacity"></div>
+                            </div>
+                            <span class="text-[10px] uppercase tracking-widest text-white/40 group-hover:text-white transition-colors">Lembrar-me</span>
+                        </label>
+                        <a href="#" onclick="document.getElementById('forgotPassCard').classList.toggle('hidden')" class="text-[10px] uppercase tracking-widest text-premium-gold/60 hover:text-premium-gold transition-colors">Esqueci a senha</a>
+                    </div>
+
+                    <button type="submit" class="w-full bg-premium-gold text-premium-black py-5 rounded-2xl text-[10px] uppercase tracking-[0.2em] font-bold hover:scale-[1.02] transition-all">Entrar no Sistema</button>
+                    <p id="errorMsg" class="text-red-400 text-[10px] italic hidden">Credenciais inválidas. Tente novamente.</p>
+                    <div id="forgotPassCard" class="hidden p-5 rounded-2xl bg-premium-gold/10 border border-premium-gold/20 text-[11px] leading-relaxed text-premium-gold text-center shadow-lg">
+                        <i data-lucide="shield-alert" class="w-6 h-6 mx-auto mb-2 opacity-80"></i>
+                        Para a sua segurança, a redefinição de senha não é automática. Entre em contato com o <strong>Administrador do Sistema</strong> para consultar ou redefinir a sua senha de acesso.
+                    </div>
+                </form>
+            </div>
+            <a href="preview.html" class="mt-8 block text-[10px] uppercase tracking-widest text-white/20 hover:text-white transition-colors">Voltar para o site institucional</a>
+        </div>
+    </div>
+
+    <!-- Main SaaS Interface (Hidden by Default) -->
+    <div id="mainDashboard" class="hidden flex min-h-screen relative">
+        
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-64 h-screen bg-premium-black border-r border-white/5 fixed left-0 top-0 flex flex-col z-[150] transition-transform duration-300 md:translate-x-0 -translate-x-full">
+            <div class="p-8 mb-8">
+                <img src="public/logo.png" alt="Logo" class="h-10 brightness-0 invert opacity-90">
+            </div>
+
+            <nav id="sidebarNav" class="flex-1 px-4 space-y-2">
+                <div class="text-[10px] uppercase tracking-[0.3em] text-white/20 px-4 mb-4">Menu Principal</div>
+                <!-- Links dynamically injected based on role -->
+            </nav>
+
+            <div class="p-6 border-t border-white/5">
+                <div class="bg-white/5 rounded-2xl p-4 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-premium-gold to-premium-rosegold"></div>
+                    <div class="flex-1 overflow-hidden">
+                        <p id="userName" class="text-xs font-bold truncate">Carregando...</p>
+                        <p id="userRoleLabel" class="text-[9px] text-white/40 uppercase tracking-widest">Aluno</p>
+                    </div>
+                    <button onclick="logout()" class="text-white/20 hover:text-white transition-colors"><i data-lucide="log-out" class="w-4 h-4"></i></button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Mobile Menu Toggle -->
+        <button onclick="toggleSidebar()" class="md:hidden fixed top-6 right-6 z-[160] bg-premium-gold text-premium-black p-3 rounded-2xl shadow-lg">
+            <i data-lucide="menu" id="menuIcon" class="w-6 h-6"></i>
+        </button>
+
+        <!-- Content Area -->
+        <main class="flex-1 md:ml-64 p-6 md:p-14 w-full max-w-[100vw] overflow-x-hidden">
+            
+            <!-- Student Dashboard View -->
+            <div id="studentView" class="hidden animate-fade-in">
+                <!-- Dashboard Home View -->
+                <div id="studentDashboardHome" class="student-section animate-fade-in">
+                    <header class="mb-12">
+                        <span class="text-premium-gold uppercase tracking-[0.4em] text-[10px] font-bold mb-2 block">Bem-vinda de volta</span>
+                        <h1 id="welcomeTitle" class="font-serif text-5xl italic">Olá, Aluna</h1>
+                    </header>
+
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+                        <div class="glass-card p-8 rounded-[32px]">
+                            <p class="text-[10px] uppercase tracking-widest text-white/40 mb-2">Peso Atual</p>
+                            <h2 class="text-3xl font-light"><span id="dashWeight">---</span> <span class="text-[10px] text-white/20 uppercase font-bold">kg</span></h2>
+                        </div>
+                        <div class="glass-card p-8 rounded-[32px]">
+                            <p class="text-[10px] uppercase tracking-widest text-white/40 mb-2">Meta</p>
+                            <h2 class="text-3xl font-light"><span id="dashTargetWeight">---</span> <span class="text-[10px] text-white/20 uppercase font-bold">kg</span></h2>
+                        </div>
+                        <div class="glass-card p-8 rounded-[32px]">
+                            <p class="text-[10px] uppercase tracking-widest text-white/40 mb-2">Frequência</p>
+                            <h2 class="text-3xl font-light"><span id="studentFrequency">0</span>/5 <span class="text-[10px] text-white/20 uppercase font-bold">dias</span></h2>
+                        </div>
+                        <div class="glass-card p-8 rounded-[32px] relative overflow-hidden group">
+                            <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                                <i data-lucide="sparkles" class="w-8 h-8 text-premium-gold"></i>
+                            </div>
+                            <p class="text-[10px] uppercase tracking-widest text-premium-gold mb-2 font-bold">Insight IA Hoje</p>
+                            <p id="aiInsightText" class="text-[11px] leading-relaxed text-white/60 italic">Carregando sabedoria da IA...</p>
+                        </div>
+                    </div>
+
+                    <!-- Treino do Dia -->
+                    <div id="trainingAccessContainer" class="glass-card rounded-[40px] p-10 bg-gradient-to-br from-premium-gold/5 to-transparent border border-white/10 mb-8 relative overflow-hidden group">
+                        <div class="absolute -right-20 -top-20 w-64 h-64 bg-premium-gold/5 rounded-full blur-[80px]"></div>
+                        
+                        <div class="relative z-10">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+                                <div class="flex items-center gap-5">
+                                    <div class="w-14 h-14 rounded-2xl bg-premium-gold/10 flex items-center justify-center text-premium-gold">
+                                        <i data-lucide="calendar-check" class="w-7 h-7"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-serif text-3xl italic">Meu Treino de Hoje</h3>
+                                        <p id="trainingAccessText" class="text-[10px] text-white/40 uppercase tracking-[0.2em] font-bold mt-1">Conclua para registrar sua frequência</p>
+                                    </div>
+                                </div>
+                                <button id="startTrainingBtnMain" onclick="finishTrainingToday()" class="bg-premium-gold text-premium-black px-10 py-4 rounded-full text-[11px] uppercase tracking-[0.2em] font-bold hover:scale-105 transition-all shadow-premium">Finalizar Treino do Dia</button>
+                            </div>
+
+                            <!-- Interactive Daily Workout on Dashboard -->
+                            <div id="dashboardRestTimerCard" class="mt-8 flex justify-between items-center bg-premium-gold/5 p-6 rounded-3xl border border-premium-gold/10">
+                                <div class="flex items-center gap-4">
+                                    <button onclick="startRestTimer(60)" class="w-12 h-12 rounded-full bg-premium-gold/20 flex items-center justify-center text-premium-gold hover:bg-premium-gold hover:text-black transition-all">
+                                        <i data-lucide="timer" class="w-5 h-5"></i>
+                                    </button>
+                                    <div>
+                                        <p class="text-[10px] uppercase tracking-widest text-premium-gold font-bold mb-1">Descanso (Auto 60s)</p>
+                                        <h2 id="restTimerDisplay" class="text-2xl font-mono text-white/50">00s</h2>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-[9px] uppercase tracking-widest text-white/40 mb-1">Marque para ativar o timer</p>
+                                    <p class="text-xs italic text-white/60">Foco e constância.</p>
+                                </div>
+                            </div>
+
+                            <div id="studentWorkoutContainer" class="mt-8 space-y-4 animate-fade-in">
+                                <div class="flex items-center justify-center py-12">
+                                    <div class="w-6 h-6 border-2 border-premium-gold/20 border-t-premium-gold rounded-full animate-spin"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weekly Plan View (Meu Treino) -->
+                <div id="weeklyPlanView" class="student-section hidden animate-fade-in">
+                    <header class="mb-12">
+                        <span class="text-premium-gold uppercase tracking-[0.4em] text-[10px] font-bold mb-2 block">Planejamento Completo</span>
+                        <h2 class="font-serif text-5xl italic">Meu Treino</h2>
+                    </header>
+                    <div id="weeklyPlanContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Weekly cards injected here -->
+                    </div>
+                </div>
+
+                <!-- Evolution View -->
+                <div id="evolutionView" class="student-section hidden animate-fade-in">
+                    <h2 class="font-serif text-4xl italic mb-12">Sua Evolução</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="glass-card p-10 rounded-[40px]">
+                            <h3 class="text-sm font-bold uppercase tracking-widest mb-8">Histórico de Peso</h3>
+                            <div class="h-48 flex items-end gap-4">
+                                <div class="flex-1 bg-premium-gold/20 h-[90%] rounded-t-lg"></div>
+                                <div class="flex-1 bg-premium-gold/20 h-[85%] rounded-t-lg"></div>
+                                <div class="flex-1 bg-premium-gold/40 h-[82%] rounded-t-lg"></div>
+                                <div class="flex-1 bg-premium-gold h-[80%] rounded-t-lg"></div>
+                            </div>
+                            <div class="flex justify-between mt-4 text-[9px] text-white/20 uppercase tracking-widest">
+                                <span>Jan</span><span>Fev</span><span>Mar</span><span>Abr</span>
+                            </div>
+                        </div>
+                        <div class="glass-card p-10 rounded-[40px] flex flex-col items-center justify-center">
+                            <i data-lucide="camera" class="w-12 h-12 text-white/10 mb-6"></i>
+                            <p class="text-xs text-white/40 italic">Módulo de fotos em desenvolvimento...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile View -->
+                <div id="profileView" class="student-section hidden animate-fade-in">
+                    <h2 class="font-serif text-4xl italic mb-12">Seu Perfil</h2>
+                    <div class="max-w-xl glass-card p-12 rounded-[48px] space-y-8">
+                        <div class="flex items-center gap-6">
+                            <div class="w-20 h-20 rounded-full bg-premium-gold/20 flex items-center justify-center text-3xl">👤</div>
+                            <div>
+                                <h3 id="profileName" class="text-2xl font-serif">Aluna Premium</h3>
+                                <p id="profileEmail" class="text-xs text-white/40 uppercase tracking-widest">aluna@email.com</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-6 pt-8 border-t border-white/5">
+                            <div>
+                                <p class="text-[10px] uppercase tracking-widest text-white/20 mb-1">Objetivo</p>
+                                <p id="profileGoal" class="text-sm font-bold text-premium-gold">Academia</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] uppercase tracking-widest text-white/20 mb-1">Plano Ativo</p>
+                                <p id="profilePlanType" class="text-sm font-bold">Mensal</p>
+                            </div>
+                            <div class="col-span-2 grid grid-cols-2 gap-6 mt-2">
+                                <div>
+                                    <p class="text-[10px] uppercase tracking-widest text-white/20 mb-1">Peso Atual</p>
+                                    <p id="profileWeight" class="text-sm font-bold">--- kg</p>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] uppercase tracking-widest text-white/20 mb-1">Meta de Peso</p>
+                                    <p id="profileTargetWeight" class="text-sm font-bold text-premium-gold">--- kg</p>
+                                </div>
+                            </div>
+                            <div class="col-span-2 mt-2">
+                                <p class="text-[10px] uppercase tracking-widest text-white/20 mb-1">Próxima Renovação</p>
+                                <p id="profilePlanExp" class="text-sm font-bold">Sem data</p>
+                            </div>
+                        </div>
+                        <button onclick="logout()" class="text-[10px] uppercase tracking-widest text-red-400 font-bold">Sair da Conta</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Dashboard View -->
+            <div id="adminView" class="hidden animate-fade-in">
+                <header class="flex justify-between items-end mb-12">
+                    <div>
+                        <span class="text-premium-gold uppercase tracking-[0.4em] text-[10px] font-bold mb-2 block">Painel Master</span>
+                        <h1 class="font-serif text-5xl italic">Gestão de Alunas</h1>
+                    </div>
+                    <button onclick="showMemberModal()" class="bg-premium-gold text-premium-black px-8 py-4 rounded-full text-[10px] uppercase tracking-widest font-bold">Nova Aluna</button>
+                </header>
+
+                <div id="adminOverview" class="admin-section animate-fade-in">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                        <div class="glass-card p-8 rounded-[32px] border-l-4 border-l-premium-gold">
+                            <p class="text-[10px] uppercase tracking-widest text-white/40 mb-2">Alunas Cadastradas</p>
+                            <h2 id="adminTotalStudents" class="text-4xl font-light">0</h2>
+                        </div>
+                        <div class="glass-card p-8 rounded-[32px]">
+                            <p class="text-[10px] uppercase tracking-widest text-white/40 mb-2">Acessos Hoje</p>
+                            <h2 class="text-4xl font-light text-premium-gold">12</h2>
+                        </div>
+                        <div class="glass-card p-8 rounded-[32px]">
+                            <p class="text-[10px] uppercase tracking-widest text-white/40 mb-2">Frequência Geral</p>
+                            <h2 class="text-4xl font-light">92%</h2>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <!-- Activity Chart -->
+                        <div class="glass-card p-10 rounded-[40px]">
+                            <div class="flex justify-between items-center mb-10">
+                                <h3 class="font-serif text-2xl italic">Engajamento Semanal</h3>
+                                <span class="text-[9px] uppercase tracking-widest text-white/20">Últimos 7 dias</span>
+                            </div>
+                            <div class="flex items-end justify-between h-48 gap-2">
+                                <div class="flex-1 bg-white/5 rounded-t-xl relative group hover:bg-premium-gold/20 transition-all" style="height: 40%">
+                                    <div class="absolute -top-8 left-1/2 -translate-x-1/2 text-[9px] opacity-0 group-hover:opacity-100 transition-all">40%</div>
+                                </div>
+                                <div class="flex-1 bg-white/5 rounded-t-xl relative group hover:bg-premium-gold/20 transition-all" style="height: 65%">
+                                    <div class="absolute -top-8 left-1/2 -translate-x-1/2 text-[9px] opacity-0 group-hover:opacity-100 transition-all">65%</div>
+                                </div>
+                                <div class="flex-1 bg-premium-gold/40 rounded-t-xl relative group" style="height: 85%">
+                                    <div class="absolute -top-8 left-1/2 -translate-x-1/2 text-[9px]">85%</div>
+                                </div>
+                                <div class="flex-1 bg-white/5 rounded-t-xl relative group hover:bg-premium-gold/20 transition-all" style="height: 50%">
+                                    <div class="absolute -top-8 left-1/2 -translate-x-1/2 text-[9px] opacity-0 group-hover:opacity-100 transition-all">50%</div>
+                                </div>
+                                <div class="flex-1 bg-white/5 rounded-t-xl relative group hover:bg-premium-gold/20 transition-all" style="height: 70%">
+                                    <div class="absolute -top-8 left-1/2 -translate-x-1/2 text-[9px] opacity-0 group-hover:opacity-100 transition-all">70%</div>
+                                </div>
+                                <div class="flex-1 bg-white/5 rounded-t-xl relative group hover:bg-premium-gold/20 transition-all" style="height: 90%">
+                                    <div class="absolute -top-8 left-1/2 -translate-x-1/2 text-[9px] opacity-0 group-hover:opacity-100 transition-all">90%</div>
+                                </div>
+                                <div class="flex-1 bg-premium-gold/10 rounded-t-xl relative group" style="height: 30%">
+                                    <div class="absolute -top-8 left-1/2 -translate-x-1/2 text-[9px]">Hoje</div>
+                                </div>
+                            </div>
+                            <div class="flex justify-between mt-4 text-[9px] uppercase tracking-widest text-white/20">
+                                <span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sab</span><span>Dom</span>
+                            </div>
+                        </div>
+
+                        <!-- Recent Feed -->
+                        <div class="glass-card p-10 rounded-[40px]">
+                            <h3 class="font-serif text-2xl italic mb-8">Atividades Recentes</h3>
+                            <div id="recentActivityList" class="space-y-6">
+                                <!-- Activities injected here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="adminMembers" class="admin-section hidden animate-fade-in">
+                    <div class="glass-card rounded-[40px] p-10">
+                        <h3 class="font-serif text-2xl italic mb-8">Alunas Cadastradas</h3>
+                        <div id="adminStudentList" class="space-y-4">
+                            <!-- Student list injected here -->
+                        </div>
+                    </div>
+                </div>
+
+                <div id="adminLibrary" class="admin-section hidden animate-fade-in text-center py-20 glass-card rounded-[40px]">
+                    <i data-lucide="book-open" class="w-12 h-12 text-white/10 mx-auto mb-6"></i>
+                    <h3 class="font-serif text-2xl italic">Biblioteca de Exercícios</h3>
+                    <p class="text-xs text-white/40 italic">Módulo em desenvolvimento...</p>
+                </div>
+
+                <div id="adminSettings" class="admin-section hidden animate-fade-in text-center py-20 glass-card rounded-[40px]">
+                    <i data-lucide="settings" class="w-12 h-12 text-white/10 mx-auto mb-6"></i>
+                    <h3 class="font-serif text-2xl italic">Configurações do Sistema</h3>
+                    <p class="text-xs text-white/40 italic">Opções de branding e segurança...</p>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Modals (Hidden) -->
+    <div id="memberModal" class="fixed inset-0 z-[200] bg-black/80 backdrop-blur-sm hidden items-center justify-center p-6">
+        <div class="glass-card w-full max-w-lg rounded-[48px] p-12 relative animate-fade-in">
+            <button onclick="closeMemberModal()" class="absolute top-8 right-8 text-white/20 hover:text-white transition-colors"><i data-lucide="x" class="w-6 h-6"></i></button>
+            <h2 id="memberModalTitle" class="font-serif text-3xl italic mb-8">Cadastrar Nova Aluna</h2>
+            <div class="space-y-6">
+                <input type="text" id="newStudentName" placeholder="NOME COMPLETO" class="w-full bg-white/5 border border-white/5 rounded-2xl px-6 py-4 outline-none focus:border-premium-gold transition-all text-white text-sm tracking-widest font-light">
+                <input type="text" id="newStudentEmail" placeholder="USUÁRIO" class="w-full bg-white/5 border border-white/5 rounded-2xl px-6 py-4 outline-none focus:border-premium-gold transition-all text-white text-sm tracking-widest font-light uppercase">
+                <input type="text" id="newStudentPass" placeholder="SENHA" class="w-full bg-white/5 border border-white/5 rounded-2xl px-6 py-4 outline-none focus:border-premium-gold transition-all text-white text-sm tracking-widest font-light">
+                <select id="newStudentGoal" class="w-full bg-white/5 border border-white/5 rounded-2xl px-6 py-4 outline-none focus:border-premium-gold transition-all text-white/60 text-[10px] tracking-widest font-bold uppercase appearance-none cursor-pointer">
+                    <option value="" disabled selected class="bg-premium-black text-white">SELECIONE O OBJETIVO</option>
+                    <option value="Academia" class="bg-premium-black text-white">Academia</option>
+                    <option value="Perda de Peso" class="bg-premium-black text-white">Perda de Peso</option>
+                    <option value="Atividade Física" class="bg-premium-black text-white">Atividade Física</option>
+                </select>
+                <div class="flex gap-4">
+                    <input type="number" step="0.1" id="newStudentWeight" placeholder="PESO ATUAL (KG)" class="w-full bg-white/5 border border-white/5 rounded-2xl px-6 py-4 outline-none focus:border-premium-gold transition-all text-white text-sm tracking-widest font-light">
+                    <input type="number" step="0.1" id="newStudentTargetWeight" placeholder="META DE PESO (KG)" class="w-full bg-white/5 border border-white/5 rounded-2xl px-6 py-4 outline-none focus:border-premium-gold transition-all text-white text-sm tracking-widest font-light">
+                </div>
+                <select id="newStudentPlan" class="w-full bg-white/5 border border-white/5 rounded-2xl px-6 py-4 outline-none focus:border-premium-gold transition-all text-white/60 text-[10px] tracking-widest font-bold uppercase appearance-none cursor-pointer">
+                    <option value="" disabled selected class="bg-premium-black text-white">PLANO DE ASSINATURA</option>
+                    <option value="1" class="bg-premium-black text-white">Mensal (1 Mês)</option>
+                    <option value="3" class="bg-premium-black text-white">Trimestral (3 Meses)</option>
+                    <option value="6" class="bg-premium-black text-white">Semestral (6 Meses)</option>
+                    <option value="12" class="bg-premium-black text-white">Anual (12 Meses)</option>
+                </select>
+                <button id="memberModalBtn" onclick="saveStudent()" class="w-full bg-premium-gold text-premium-black py-5 rounded-2xl text-[10px] uppercase tracking-[0.2em] font-bold hover:scale-[1.02] transition-all mt-4">Confirmar Cadastro</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmModal" class="fixed inset-0 z-[400] bg-black/80 backdrop-blur-sm hidden items-center justify-center p-6">
+        <div id="confirmCard" class="glass-card w-full max-w-sm rounded-[40px] p-10 relative transform scale-95 opacity-0 transition-all duration-300 text-center">
+            <div id="confirmIconContainer" class="w-24 h-24 rounded-full mx-auto mb-8 flex items-center justify-center"></div>
+            <h2 id="confirmTitle" class="font-serif text-3xl italic mb-4"></h2>
+            <p id="confirmMessage" class="text-xs text-white/50 leading-relaxed mb-8"></p>
+            <div class="flex gap-4">
+                <button onclick="closeConfirmModal()" class="flex-1 bg-white/5 hover:bg-white/10 text-white/50 py-5 rounded-2xl text-[10px] uppercase tracking-[0.2em] font-bold transition-all">Cancelar</button>
+                <button id="confirmBtnAction" class="flex-1 py-5 rounded-2xl text-[10px] uppercase tracking-[0.2em] font-bold transition-all"></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="workoutModal" class="fixed inset-0 z-[200] bg-black/80 backdrop-blur-sm hidden items-center justify-center p-6">
+        <div class="glass-card w-full max-w-2xl rounded-[48px] p-12 relative animate-fade-in">
+            <button onclick="closeWorkoutModal()" class="absolute top-8 right-8 text-white/20 hover:text-white transition-colors"><i data-lucide="x" class="w-6 h-6"></i></button>
+            <h2 class="font-serif text-3xl italic mb-4">Definir Treino</h2>
+            <p id="targetStudentName" class="text-premium-gold uppercase tracking-widest text-[10px] font-bold mb-8"></p>
+            <textarea id="workoutText" placeholder="Digite a rotina da semana... Ex: Segunda: Quadríceps..." class="w-full h-64 bg-white/5 border border-white/5 rounded-3xl p-8 outline-none focus:border-premium-gold transition-all text-white text-sm leading-relaxed mb-6 resize-none"></textarea>
+            <div class="flex gap-4">
+                <button onclick="smartGenerateIA()" class="flex-1 bg-white/5 border border-premium-gold/30 text-premium-gold py-5 rounded-2xl text-[10px] uppercase tracking-[0.2em] font-bold hover:bg-premium-gold/10 transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i> Gerar com IA
+                </button>
+                <button onclick="confirmWorkout()" class="flex-[2] bg-premium-gold text-premium-black py-5 rounded-2xl text-[10px] uppercase tracking-[0.2em] font-bold hover:scale-[1.02] transition-all shadow-lg">Salvar Planejamento</button>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="notificationContainer" class="fixed bottom-10 right-10 z-[300] flex flex-col gap-4 pointer-events-none"></div>
+
+    <script>
+        lucide.createIcons();
+
+        // Remember Me visual toggle
+        document.getElementById('rememberMe')?.addEventListener('change', (e) => {
+            document.getElementById('checkMark').style.opacity = e.target.checked ? '1' : '0';
+        });
+
+        function showNotification(title, message, type = 'success') {
+            const container = document.getElementById('notificationContainer');
+            const toast = document.createElement('div');
+            toast.className = `glass-card p-6 rounded-3xl min-w-[300px] pointer-events-auto animate-slide-up flex items-center gap-4 border-l-4 ${type === 'success' ? 'border-l-green-500' : 'border-l-premium-gold'}`;
+            toast.innerHTML = `
+                <div class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center">
+                    <i data-lucide="${type === 'success' ? 'check' : 'zap'}" class="w-5 h-5 ${type === 'success' ? 'text-green-500' : 'text-premium-gold'}"></i>
+                </div>
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-widest">${title}</h4>
+                    <p class="text-[11px] text-white/40 italic">${message}</p>
+                </div>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-20px)';
+                toast.style.transition = 'all 0.5s ease-in';
+                setTimeout(() => toast.remove(), 500);
+            }, 4000);
+        }
+
+        let currentUser = null;
+        let selectedStudentEmail = null;
+
+        function logActivity(message, highlightText, type = 'default') {
+            const activities = JSON.parse(localStorage.getItem('recentActivities') || '[]');
+            activities.unshift({ message, highlightText, type, timestamp: new Date().getTime() });
+            if (activities.length > 20) activities.pop();
+            localStorage.setItem('recentActivities', JSON.stringify(activities));
+            
+            if (currentUser && currentUser.role === 'admin') renderActivities();
+        }
+
+        function getTimeAgo(timestamp) {
+            const seconds = Math.floor((new Date() - timestamp) / 1000);
+            let interval = seconds / 31536000;
+            if (interval > 1) return Math.floor(interval) + " anos atrás";
+            interval = seconds / 2592000;
+            if (interval > 1) return Math.floor(interval) + " meses atrás";
+            interval = seconds / 86400;
+            if (interval > 1) return Math.floor(interval) + " dias atrás";
+            interval = seconds / 3600;
+            if (interval > 1) return Math.floor(interval) + " horas atrás";
+            interval = seconds / 60;
+            if (interval > 1) return Math.floor(interval) + " min atrás";
+            return "Agora mesmo";
+        }
+
+        function renderActivities() {
+            const list = document.getElementById('recentActivityList');
+            if(!list) return;
+            const activities = JSON.parse(localStorage.getItem('recentActivities') || '[]');
+            
+            if(activities.length === 0) {
+                list.innerHTML = '<p class="text-white/30 text-xs italic">Nenhuma atividade registrada.</p>';
+                return;
+            }
+
+            list.innerHTML = activities.slice(0, 5).map(act => {
+                let colorClass = 'bg-white/10';
+                if(act.type === 'success') colorClass = 'bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.5)]';
+                if(act.type === 'alert') colorClass = 'bg-premium-gold shadow-[0_0_10px_rgba(212,175,55,0.5)]';
+                
+                return `
+                    <div class="flex items-center gap-4 animate-fade-in">
+                        <div class="w-2 h-2 rounded-full ${colorClass}"></div>
+                        <div class="flex-1">
+                            <p class="text-xs">${act.message} <span class="text-premium-gold">${act.highlightText}</span></p>
+                            <p class="text-[9px] text-white/20 uppercase">${getTimeAgo(act.timestamp)}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleLogin() {
+            const u = document.getElementById('username').value.toLowerCase();
+            const p = document.getElementById('pass').value;
+            const err = document.getElementById('errorMsg');
+
+            if(u === 'admin' && p === 'admin123') {
+                currentUser = { name: 'Admin Master', role: 'admin' };
+                if(document.getElementById('rememberMe').checked) localStorage.setItem('savedUser', JSON.stringify(currentUser));
+                showDashboard();
+            } else {
+                const students = JSON.parse(localStorage.getItem('registeredStudents') || '[]');
+                const student = students.find(s => s.username === u && s.pass === p);
+                if(student) {
+                    if(student.blocked) {
+                        return showNotification('Acesso Negado', 'Sua conta está temporariamente bloqueada. Contate a Rayana.', 'warn');
+                    }
+                    currentUser = { ...student, role: student.role || 'student' };
+                    logActivity('Acesso realizado por', currentUser.name, 'default');
+                    if(document.getElementById('rememberMe').checked) localStorage.setItem('savedUser', JSON.stringify(currentUser));
+                    showDashboard();
+                } else {
+                    err.classList.remove('hidden');
+                }
+            }
+        }
+
+        window.onload = () => {
+            const saved = localStorage.getItem('savedUser');
+            if(saved) {
+                currentUser = JSON.parse(saved);
+                showDashboard();
+            }
+        };
+
+        function showDashboard() {
+            document.getElementById('loginSection').classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                document.getElementById('loginSection').classList.add('hidden');
+                document.getElementById('mainDashboard').classList.remove('hidden');
+                setupSidebar();
+                renderView();
+            }, 500);
+        }
+
+        function setupSidebar() {
+            document.getElementById('userName').innerText = currentUser.name;
+            document.getElementById('userRoleLabel').innerText = currentUser.role === 'admin' ? 'Master Admin' : 'Plano Premium';
+            
+            const nav = document.getElementById('sidebarNav');
+            const links = currentUser.role === 'admin' ? [
+                { n: 'Visão Geral', i: 'layout-dashboard', active: true },
+                { n: 'Membros', i: 'users' },
+                { n: 'Biblioteca', i: 'book-open' },
+                { n: 'Configurações', i: 'settings' }
+            ] : [
+                { n: 'Meu Dashboard', i: 'layout-dashboard', active: true },
+                { n: 'Meu Treino', i: 'dumbbell' },
+                { n: 'Evolução', i: 'trending-up' },
+                { n: 'Perfil', i: 'user' }
+            ];
+
+            nav.innerHTML = '<div class="text-[10px] uppercase tracking-[0.3em] text-white/20 px-4 mb-4">Menu Principal</div>';
+            links.forEach(l => {
+                const item = document.createElement('div');
+                item.className = `sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl transition-all cursor-pointer hover:bg-white/5 ${l.active ? 'active' : 'text-white/40'}`;
+                item.innerHTML = `<i data-lucide="${l.i}" class="w-4 h-4"></i><span class="text-xs font-medium">${l.n}</span>`;
+                item.onclick = () => switchSection(l.n);
+                nav.appendChild(item);
+            });
+            lucide.createIcons();
+        }
+
+        function switchSection(name) {
+            // Update Sidebar UI
+            document.querySelectorAll('.sidebar-item').forEach(el => {
+                el.classList.remove('active');
+                el.classList.add('text-white/40');
+                if(el.innerText.includes(name)) {
+                    el.classList.add('active');
+                    el.classList.remove('text-white/40');
+                }
+            });
+
+            // Auto-close sidebar on mobile after selection
+            if (window.innerWidth < 768) {
+                const sb = document.getElementById('sidebar');
+                if (sb && sb.classList.contains('translate-x-0')) {
+                    toggleSidebar();
+                }
+            }
+
+            // Toggle Section Visibility
+            if(currentUser.role === 'student') {
+                document.querySelectorAll('.student-section').forEach(el => el.classList.add('hidden'));
+                if(name === 'Meu Dashboard') {
+                    document.getElementById('studentDashboardHome').classList.remove('hidden');
+                    document.getElementById('dashWeight').innerText = currentUser.weight ? currentUser.weight : '---';
+                    document.getElementById('dashTargetWeight').innerText = currentUser.targetWeight ? currentUser.targetWeight : '---';
+                }
+                if(name === 'Meu Treino') {
+                    document.getElementById('weeklyPlanView').classList.remove('hidden');
+                    renderWeeklyPlan();
+                }
+                if(name === 'Evolução') document.getElementById('evolutionView').classList.remove('hidden');
+                if(name === 'Perfil') {
+                    document.getElementById('profileView').classList.remove('hidden');
+                    document.getElementById('profileName').innerText = currentUser.name;
+                    document.getElementById('profileEmail').innerText = currentUser.username || currentUser.email;
+                    
+                    document.getElementById('profileGoal').innerText = currentUser.goal || 'Academia';
+                    
+                    const exp = currentUser.expiresAt ? new Date(currentUser.expiresAt) : null;
+                    const isExpired = exp && exp < new Date();
+                    
+                    let planText = 'Não Definido';
+                    if(currentUser.plan) {
+                        if(currentUser.plan == 1) planText = 'Mensal';
+                        else if(currentUser.plan == 3) planText = 'Trimestral';
+                        else if(currentUser.plan == 6) planText = 'Semestral';
+                        else if(currentUser.plan == 12) planText = 'Anual';
+                    }
+                    
+                    document.getElementById('profilePlanType').innerText = planText;
+                    document.getElementById('profilePlanExp').innerText = exp ? exp.toLocaleDateString('pt-BR') : 'Acesso Vitalício/Sem expiração';
+                    document.getElementById('profilePlanExp').className = isExpired ? 'text-red-400 text-sm font-bold' : 'text-green-400 text-sm font-bold';
+                    
+                    document.getElementById('profileWeight').innerText = currentUser.weight ? `${currentUser.weight} kg` : '---';
+                    document.getElementById('profileTargetWeight').innerText = currentUser.targetWeight ? `${currentUser.targetWeight} kg` : '---';
+                }
+            } else if(currentUser.role === 'admin') {
+                document.querySelectorAll('.admin-section').forEach(el => el.classList.add('hidden'));
+                if(name === 'Visão Geral') document.getElementById('adminOverview').classList.remove('hidden');
+                if(name === 'Membros') document.getElementById('adminMembers').classList.remove('hidden');
+                if(name === 'Biblioteca') document.getElementById('adminLibrary').classList.remove('hidden');
+                if(name === 'Configurações') document.getElementById('adminSettings').classList.remove('hidden');
+            }
+        }
+
+        let trainingTimer = null;
+        let seconds = 0;
+
+        function startTraining() {
+            let activeWorkout = currentUser.workout;
+            let isAutoGenerated = false;
+
+            if(!activeWorkout || activeWorkout === '') {
+                activeWorkout = getDailyMixedWorkout();
+                isAutoGenerated = true;
+            }
+            
+            const session = {
+                userId: currentUser.username || currentUser.email,
+                workout: activeWorkout,
+                isAuto: isAutoGenerated,
+                seconds: 0,
+                startedAt: Date.now()
+            };
+            localStorage.setItem('activeTrainingSession', JSON.stringify(session));
+            resumeActiveTraining(session);
+        }
+
+        function resumeActiveTraining(session) {
+            document.querySelectorAll('.student-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById('activeTrainingView').classList.remove('hidden');
+            
+            const exercises = session.workout.split('<br>');
+            const container = document.getElementById('trainingSteps');
+            
+            if(session.isAuto && session.seconds === 0) {
+                showNotification('IA Ativada', 'Gerando seu treino misto do dia...', 'warn');
+            }
+
+            container.innerHTML = exercises.map((ex, i) => {
+                if(i === 0 && !ex.includes('•')) {
+                    document.getElementById('activeWorkoutTitle').innerText = ex;
+                    return ''; 
+                }
+                const name = ex.replace(/^[•\-\d\.]+\s*/, '').trim();
+                if(!name) return '';
+
+                return `
+                <div class="glass-card p-8 rounded-[32px] flex items-center gap-6 group cursor-pointer hover:border-premium-gold/30 transition-all border border-white/5 relative overflow-hidden" onclick="toggleStep(this)">
+                    <div class="absolute right-0 top-0 w-32 h-32 bg-premium-gold/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    
+                    <div class="step-check w-12 h-12 rounded-2xl border-2 border-white/10 flex items-center justify-center text-xs font-bold text-white/20 group-hover:border-premium-gold/30 transition-all">
+                        ${i}
+                    </div>
+                    
+                    <div class="flex-1">
+                        <span class="text-sm font-medium block mb-1 group-hover:text-premium-gold transition-colors">${name}</span>
+                        <div class="flex gap-2">
+                            <span class="text-[9px] uppercase tracking-widest text-white/20">3 Séries</span>
+                            <span class="text-[9px] uppercase tracking-widest text-white/20">•</span>
+                            <span class="text-[9px] uppercase tracking-widest text-white/20">12 Repetições</span>
+                        </div>
+                    </div>
+
+                    <div class="check-icon opacity-0 scale-50 transition-all">
+                        <i data-lucide="check-circle-2" class="w-6 h-6 text-premium-gold"></i>
+                    </div>
+                </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+
+            // Timer Logic
+            if(trainingTimer) clearInterval(trainingTimer);
+            trainingTimer = setInterval(() => {
+                session.seconds++;
+                localStorage.setItem('activeTrainingSession', JSON.stringify(session));
+                
+                const h = Math.floor(session.seconds / 3600).toString().padStart(2, '0');
+                const m = Math.floor((session.seconds % 3600) / 60).toString().padStart(2, '0');
+                const s = (session.seconds % 60).toString().padStart(2, '0');
+                document.getElementById('timerDisplay').innerText = `${h}:${m}:${s}`;
+            }, 1000);
+        }
+
+        function finishTraining() {
+            clearInterval(trainingTimer);
+            if(restInterval) clearInterval(restInterval);
+            finishTrainingToday();
+        }
+
+        function finishTrainingToday() {
+            const today = new Date().toDateString();
+            if(currentUser.lastCompletion === today) {
+                return showNotification('Atenção', 'Você já finalizou o treino de hoje!', 'warn');
+            }
+
+            // Update Frequency
+            currentUser.frequency = (currentUser.frequency || 0) + 1;
+            currentUser.lastCompletion = today;
+            
+            // Sync with local storage
+            const students = JSON.parse(localStorage.getItem('registeredStudents') || '[]');
+            const idx = students.findIndex(s => s.username === currentUser.username || s.email === currentUser.email);
+            if(idx !== -1) {
+                students[idx].frequency = currentUser.frequency;
+                students[idx].lastCompletion = currentUser.lastCompletion;
+                localStorage.setItem('registeredStudents', JSON.stringify(students));
+            }
+            localStorage.setItem('savedUser', JSON.stringify(currentUser));
+
+            // Visual feedback
+            logActivity('Treino concluído por', currentUser.name, 'success');
+            if(trainingTimer) {
+                const time = document.getElementById('timerDisplay').innerText;
+                showNotification('Parabéns!', `Treino finalizado em ${time}. Frequência atualizada!`, 'success');
+                localStorage.removeItem('activeTrainingSession');
+                clearInterval(trainingTimer);
+            } else {
+                showNotification('Sucesso!', 'Treino concluído e registrado!', 'success');
+            }
+
+            renderView();
+            switchSection('Meu Dashboard');
+        }
+
+        let restInterval = null;
+        function startRestTimer(seconds) {
+            if(restInterval) clearInterval(restInterval);
+            const display = document.getElementById('restTimerDisplay');
+            if(!display) return;
+            display.classList.remove('text-white/50');
+            display.classList.add('text-premium-gold', 'animate-pulse');
+            
+            let timeLeft = seconds;
+            display.innerText = `${timeLeft}s`;
+            
+            restInterval = setInterval(() => {
+                timeLeft--;
+                display.innerText = `${timeLeft}s`;
+                if(timeLeft <= 0) {
+                    clearInterval(restInterval);
+                    display.innerText = "00s";
+                    display.classList.add('text-white/50');
+                    display.classList.remove('text-premium-gold', 'animate-pulse');
+                    showNotification('Descanso Finalizado', 'Hora da próxima série!', 'success');
+                    try { new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3').play(); } catch(e){}
+                }
+            }, 1000);
+        }
+
+        function toggleStep(el) {
+            el.classList.toggle('opacity-40');
+            const check = el.querySelector('.check-icon');
+            const stepNum = el.querySelector('.step-check');
+            
+            if(el.classList.contains('opacity-40')) {
+                check.classList.remove('opacity-0', 'scale-50');
+                check.classList.add('opacity-100', 'scale-100');
+                stepNum.classList.add('bg-premium-gold/20', 'border-premium-gold/50', 'text-premium-gold');
+                // Auto start rest timer on completion
+                startRestTimer(60);
+            } else {
+                check.classList.add('opacity-0', 'scale-50');
+                check.classList.remove('opacity-100', 'scale-100');
+                stepNum.classList.remove('bg-premium-gold/20', 'border-premium-gold/50', 'text-premium-gold');
+            }
+        }
+
+        function renderWeeklyPlan() {
+            if(!currentUser || !currentUser.workout) return;
+            const container = document.getElementById('weeklyPlanContainer');
+            const lines = currentUser.workout.split(/<br>|\n/);
+            
+            const daysMap = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB', 'DOM'];
+            let html = '';
+            
+            let currentDay = null;
+            let dayExercises = [];
+
+            lines.forEach(line => {
+                const upperLine = line.toUpperCase().trim();
+                if(upperLine === '') return;
+
+                const isHeader = daysMap.some(d => upperLine.startsWith(d));
+                if(isHeader) {
+                    if(currentDay) {
+                        html += buildDayCard(currentDay, dayExercises);
+                    }
+                    currentDay = line;
+                    dayExercises = [];
+                } else {
+                    if(currentDay) dayExercises.push(line);
+                }
+            });
+            if(currentDay) html += buildDayCard(currentDay, dayExercises);
+
+            container.innerHTML = html || '<p class="text-white/40">Nenhum treino encontrado.</p>';
+        }
+
+        function buildDayCard(header, exercises) {
+            return `
+                <div class="glass-card p-8 rounded-[32px] border border-white/5 hover:border-premium-gold/20 transition-all">
+                    <div class="mb-6 pb-6 border-b border-white/10">
+                        <h4 class="text-sm font-bold text-premium-gold uppercase tracking-widest">${header}</h4>
+                    </div>
+                    <div class="space-y-4">
+                        ${exercises.map(ex => `
+                            <div class="flex items-start gap-3">
+                                <div class="w-1.5 h-1.5 rounded-full bg-premium-gold/50 mt-1.5 flex-shrink-0"></div>
+                                <span class="text-xs text-white/70 leading-relaxed">${ex.replace(/^[•\-\d\.]+\s*/, '')}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function buildInteractiveCard(exText, idx) {
+            let rawText = exText.replace(/^[•\-\d\.]+\s*/, '').trim();
+            let exName = rawText;
+            let detailsHtml = '';
+            
+            const match = rawText.match(/\((.*?)\)/);
+            if(match) {
+                exName = rawText.replace(match[0], '').trim();
+                const parts = match[1].split(/[xX]/);
+                if(parts.length === 2) {
+                    detailsHtml = `
+                        <div class="flex gap-2 mt-1">
+                            <span class="text-[9px] uppercase tracking-widest text-white/40">${parts[0].trim()} Séries</span>
+                            <span class="text-[9px] uppercase tracking-widest text-white/20">•</span>
+                            <span class="text-[9px] uppercase tracking-widest text-white/40">${parts[1].trim()} Reps</span>
+                        </div>
+                    `;
+                } else {
+                    detailsHtml = `<div class="mt-1"><span class="text-[9px] uppercase tracking-widest text-white/40">${match[1]}</span></div>`;
+                }
+            } else if (rawText.toUpperCase().includes('MIN')) {
+                const timeMatch = rawText.match(/\d+(-\d+)?\s*min/i);
+                const timeText = timeMatch ? timeMatch[0] : 'Contínuo';
+                exName = rawText.replace(/\(.*?\)/g, '').trim();
+                if(exName.toUpperCase().includes('CARDIO')) {
+                    exName = exName.split(':')[1] ? exName.split(':')[1].trim() : 'Cardio';
+                }
+                detailsHtml = `
+                    <div class="flex gap-2 mt-1">
+                        <span class="text-[9px] uppercase tracking-widest text-white/40">Duração</span>
+                        <span class="text-[9px] uppercase tracking-widest text-white/20">•</span>
+                        <span class="text-[9px] uppercase tracking-widest text-white/40">${timeText}</span>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="glass-card p-4 rounded-2xl flex items-center gap-4 group cursor-pointer hover:border-premium-gold/30 transition-all border border-white/5 relative overflow-hidden" onclick="toggleStep(this)">
+                    <div class="step-check w-8 h-8 rounded-lg border-2 border-white/10 flex items-center justify-center text-[10px] font-bold text-white/20 group-hover:border-premium-gold/30 transition-all flex-shrink-0">
+                        ${idx + 1}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <span class="text-xs font-medium block group-hover:text-premium-gold transition-colors leading-tight truncate">${exName}</span>
+                        ${detailsHtml}
+                    </div>
+                    <div class="check-icon opacity-0 scale-50 transition-all flex-shrink-0">
+                        <i data-lucide="check-circle-2" class="w-5 h-5 text-premium-gold"></i>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderView() {
+            if(currentUser.role === 'admin') {
+                document.getElementById('adminView').classList.remove('hidden');
+                renderAdminList();
+                renderActivities();
+            } else {
+                document.getElementById('studentView').classList.remove('hidden');
+                if(document.getElementById('welcomeTitle')) document.getElementById('welcomeTitle').innerText = `Olá, ${currentUser.name.split(' ')[0]}`;
+                document.getElementById('studentFrequency').innerText = currentUser.frequency || 0;
+                
+                if(document.getElementById('dashWeight')) document.getElementById('dashWeight').innerText = currentUser.weight ? currentUser.weight : '---';
+                if(document.getElementById('dashTargetWeight')) document.getElementById('dashTargetWeight').innerText = currentUser.targetWeight ? currentUser.targetWeight : '---';
+                
+                const hasModel = currentUser.workout && currentUser.workout.trim() !== '';
+                const startBtnMain = document.getElementById('startTrainingBtnMain');
+                const restTimerCard = document.getElementById('dashboardRestTimerCard');
+                const accessText = document.getElementById('trainingAccessText');
+                const accessContainer = document.getElementById('trainingAccessContainer');
+                const workoutContainer = document.getElementById('studentWorkoutContainer');
+                const isCompletedToday = currentUser.lastCompletion === new Date().toDateString();
+
+                if(isCompletedToday) {
+                    if(startBtnMain) startBtnMain.classList.add('hidden');
+                    if(restTimerCard) restTimerCard.classList.add('hidden');
+                    accessText.innerText = "Missão cumprida por hoje.";
+                    accessContainer.classList.remove('from-white/5');
+                    accessContainer.classList.add('from-premium-gold/5');
+                    
+                    workoutContainer.innerHTML = `
+                        <div class="p-12 glass-card rounded-[32px] text-center border border-premium-gold/20 bg-premium-gold/5 mt-8">
+                            <div class="w-20 h-20 rounded-full bg-premium-gold/20 flex items-center justify-center mx-auto mb-6">
+                                <i data-lucide="check-circle" class="w-10 h-10 text-premium-gold"></i>
+                            </div>
+                            <h4 class="font-serif text-3xl italic mb-2">Treino Concluído!</h4>
+                            <p class="text-xs text-white/50 leading-relaxed max-w-md mx-auto">
+                                Excelente trabalho hoje. Seu progresso foi registrado. Descanse e volte amanhã para um novo desafio no seu planejamento semanal.
+                            </p>
+                        </div>
+                    `;
+                    lucide.createIcons();
+                    return; // Skip rendering the exercise list
+                }
+
+                if(hasModel) {
+                    if(startBtnMain) startBtnMain.classList.remove('hidden');
+                    if(restTimerCard) restTimerCard.classList.remove('hidden');
+                    accessText.innerText = "Plano exclusivo Rayana Fitness.";
+                    accessContainer.classList.remove('from-premium-gold/5');
+                    accessContainer.classList.add('from-white/5');
+                    
+                    // Smart Parser for Personalized Plan
+                    const now = new Date();
+                    const daysMap = {
+                        0: ['DOM', 'DOMINGO'],
+                        1: ['SEG', 'SEGUNDA'],
+                        2: ['TER', 'TERÇA', 'TERCA'],
+                        3: ['QUA', 'QUARTA'],
+                        4: ['QUI', 'QUINTA'],
+                        5: ['SEX', 'SEXTA'],
+                        6: ['SAB', 'SÁBADO', 'SABADO']
+                    };
+                    const todayKeys = daysMap[now.getDay()];
+                    const allLines = currentUser.workout.split(/<br>|\n/);
+                    let todayExercises = [];
+                    let foundToday = false;
+
+                    // Try to find the section for today
+                    for (let i = 0; i < allLines.length; i++) {
+                        const line = allLines[i].toUpperCase();
+                        const isDayHeader = todayKeys.some(key => line.startsWith(key));
+                        
+                        if (isDayHeader) {
+                            foundToday = true;
+                            // Add this line and subsequent lines until next day header
+                            todayExercises.push(allLines[i]);
+                            for (let j = i + 1; j < allLines.length; j++) {
+                                const nextLine = allLines[j].toUpperCase();
+                                const isNextDay = Object.values(daysMap).flat().some(key => nextLine.startsWith(key));
+                                if (isNextDay) break;
+                                if (allLines[j].trim() !== '') todayExercises.push(allLines[j]);
+                            }
+                            break;
+                        }
+                    }
+
+                    if (foundToday) {
+                        const header = todayExercises.shift();
+                        document.getElementById('studentWorkoutContainer').innerHTML = `
+                            <div class="space-y-4">
+                                <div class="mb-2 p-4 bg-premium-gold/10 rounded-2xl border border-premium-gold/20 flex justify-between items-center">
+                                    <h4 class="text-xs font-bold text-premium-gold uppercase tracking-widest">${header}</h4>
+                                    <span class="text-[9px] text-white/20 uppercase tracking-widest">Plano do Dia</span>
+                                </div>
+                                <div class="grid grid-cols-1 gap-3">
+                                    ${todayExercises.map((ex, idx) => buildInteractiveCard(ex, idx)).join('')}
+                                </div>
+                            </div>
+                        `;
+                        lucide.createIcons();
+                    } else {
+                        // Fallback: Show everything if no specific day found
+                        const lines = currentUser.workout.split('<br>');
+                        document.getElementById('studentWorkoutContainer').innerHTML = `
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                ${lines.filter(l => l.trim() !== '').map(line => `
+                                    <div class="p-4 bg-white/5 rounded-2xl border border-white/5 text-xs font-light leading-relaxed">
+                                        ${line}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+                    }
+                } else {
+                    if(startBtnMain) startBtnMain.classList.remove('hidden');
+                    if(restTimerCard) restTimerCard.classList.remove('hidden');
+                    accessText.innerText = "Você ainda não tem um plano fixo. Que tal um treino misto gerado por IA para hoje?";
+                    
+                    // Render today's daily workout preview with Date/Time
+                    const todayWorkout = getDailyMixedWorkout();
+                    const exercises = todayWorkout.split('<br>');
+                    const now = new Date();
+                    const dateStr = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+                    
+                    document.getElementById('studentWorkoutContainer').innerHTML = `
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <p class="text-[10px] uppercase tracking-[0.2em] text-premium-gold font-bold">IA Gerou seu Treino para:</p>
+                                <span class="text-[9px] text-white/20 uppercase tracking-widest">${dateStr}</span>
+                            </div>
+                            ${exercises.map((ex, i) => {
+                                if(i === 0) return `<div class="mb-4 p-4 bg-premium-gold/10 rounded-2xl border border-premium-gold/20"><h4 class="text-xs font-bold text-premium-gold uppercase tracking-widest">${ex}</h4></div>`;
+                                return buildInteractiveCard(ex, i - 1);
+                            }).join('')}
+                            <div class="mt-6 p-4 rounded-2xl bg-premium-gold/5 border border-premium-gold/10">
+                                <p class="text-[9px] uppercase tracking-widest text-premium-gold italic text-center">
+                                    Dica IA: Mantenha a hidratação. Este treino foi otimizado para o seu desempenho hoje.
+                                </p>
+                            </div>
+                        </div>
+                    `;
+                    lucide.createIcons();
+                }
+
+                // Fetch AI Insight
+                fetch('https://api.adviceslip.com/advice')
+                    .then(res => res.json())
+                    .then(data => {
+                        document.getElementById('aiInsightText').innerText = `"${data.slip.advice}"`;
+                    })
+                    .catch(() => {
+                        document.getElementById('aiInsightText').innerText = "Foco e disciplina superam o talento em qualquer dia.";
+                    });
+
+                // Auto-resume active training session
+                const activeSession = localStorage.getItem('activeTrainingSession');
+                if(activeSession) {
+                    const session = JSON.parse(activeSession);
+                    if(session.userId === (currentUser.username || currentUser.email)) {
+                        resumeActiveTraining(session);
+                    }
+                }
+            }
+        }
+
+        function renderAdminList() {
+            const list = document.getElementById('adminStudentList');
+            const students = JSON.parse(localStorage.getItem('registeredStudents') || '[]');
+            document.getElementById('adminTotalStudents').innerText = students.length;
+            
+            list.innerHTML = '';
+            if(students.length === 0) list.innerHTML = '<p class="text-center text-white/20 py-12 italic text-sm">Nenhuma aluna cadastrada.</p>';
+            
+            students.forEach(s => {
+                const div = document.createElement('div');
+                div.className = "flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 bg-white/5 border border-white/5 rounded-3xl hover:border-premium-gold/30 transition-all group";
+                
+                // Resilient ID
+                const studentId = s.username || s.email || 'id-' + Math.random().toString(36).substr(2, 9);
+                const displayUser = (s.username || s.email || 'Sem usuário').toUpperCase();
+
+                // Get first line of workout for preview
+                const workoutPreview = s.workout ? 
+                    s.workout.split('<br>')[0].substring(0, 40) + (s.workout.length > 40 ? '...' : '') : 
+                    'Nenhum treino definido';
+
+                const statusColor = s.blocked ? 'bg-red-500' : 'bg-green-500';
+                const statusText = s.blocked ? 'Bloqueada' : 'Ativa';
+
+                div.innerHTML = `
+                    <div class="flex items-center gap-4 sm:gap-6 flex-1 w-full">
+                        <div class="w-12 h-12 rounded-full bg-premium-gold/10 flex items-center justify-center text-premium-gold font-bold text-lg relative flex-shrink-0">
+                            ${s.name.charAt(0)}
+                            <div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 ${statusColor} rounded-full border-2 border-premium-black shadow-lg"></div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-4 flex-1 min-w-0">
+                            <div class="min-w-0">
+                                <p class="text-sm font-bold text-white flex flex-wrap items-center gap-2 leading-tight">
+                                    <span class="truncate block max-w-full">${s.name}</span>
+                                    <span class="text-[8px] px-2 py-0.5 rounded-full ${s.blocked ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400'} uppercase tracking-widest flex-shrink-0">${statusText}</span>
+                                </p>
+                                <p class="text-[10px] text-white/30 uppercase tracking-widest truncate">${displayUser}</p>
+                            </div>
+                            <div class="hidden md:block">
+                                <p class="text-[9px] text-premium-gold uppercase tracking-[0.2em] font-bold mb-1">Treino Atual</p>
+                                <p class="text-xs text-white/60 italic truncate max-w-[200px]">${workoutPreview}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2 sm:opacity-0 sm:group-hover:opacity-100 transition-all sm:ml-4 justify-end w-full sm:w-auto mt-2 sm:mt-0">
+                        <button onclick="event.stopPropagation(); editStudentProfile('${studentId}')" class="p-3 bg-white/5 hover:bg-premium-gold hover:text-black rounded-xl transition-all" title="Editar Perfil / Ver Senha">
+                            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
+                        </button>
+                        <button onclick="event.stopPropagation(); openWorkoutModal('${studentId}')" class="p-3 bg-white/5 hover:bg-premium-gold hover:text-black rounded-xl transition-all" title="Editar Treino">
+                            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                        </button>
+                        <button onclick="event.stopPropagation(); promoteToAdmin('${studentId}')" class="p-3 bg-white/5 ${s.role === 'admin' ? 'text-premium-gold bg-premium-gold/10' : 'text-white/20 hover:bg-premium-gold hover:text-black'} rounded-xl transition-all" title="Tornar Admin">
+                            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                        </button>
+                        <button onclick="event.stopPropagation(); toggleBlockStudent('${studentId}')" class="p-3 bg-white/5 ${s.blocked ? 'text-green-400 hover:bg-green-500' : 'text-red-400 hover:bg-red-500'} hover:text-white rounded-xl transition-all" title="${s.blocked ? 'Desbloquear' : 'Bloquear'}">
+                            ${s.blocked ? 
+                                '<svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>' : 
+                                '<svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>'
+                            }
+                        </button>
+                        <button onclick="event.stopPropagation(); removeStudent('${studentId}')" class="p-3 bg-white/5 text-white/20 hover:bg-red-600 hover:text-white rounded-xl transition-all" title="Remover">
+                            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                        </button>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+            lucide.createIcons();
+        }
+
+        let editingStudentId = null;
+
+        // Modal Logic
+        function showMemberModal() { 
+            editingStudentId = null;
+            document.getElementById('newStudentName').value = '';
+            document.getElementById('newStudentEmail').value = '';
+            document.getElementById('newStudentPass').value = '';
+            document.getElementById('newStudentGoal').value = '';
+            document.getElementById('newStudentWeight').value = '';
+            document.getElementById('newStudentTargetWeight').value = '';
+            document.getElementById('newStudentPlan').value = '';
+            
+            document.getElementById('memberModalTitle').innerText = 'Cadastrar Nova Aluna';
+            document.getElementById('memberModalBtn').innerText = 'Confirmar Cadastro';
+            
+            document.getElementById('memberModal').classList.remove('hidden'); 
+            document.getElementById('memberModal').classList.add('flex'); 
+        }
+        
+        function closeMemberModal() { document.getElementById('memberModal').classList.add('hidden'); }
+        
+        function editStudentProfile(id) {
+            const students = JSON.parse(localStorage.getItem('registeredStudents') || '[]');
+            const student = students.find(x => x.username === id || x.email === id);
+            if(!student) return;
+
+            editingStudentId = id;
+            document.getElementById('newStudentName').value = student.name || '';
+            document.getElementById('newStudentEmail').value = student.username || student.email || '';
+            document.getElementById('newStudentPass').value = student.pass || '';
+            document.getElementById('newStudentGoal').value = student.goal || '';
+            document.getElementById('newStudentWeight').value = student.weight || '';
+            document.getElementById('newStudentTargetWeight').value = student.targetWeight || '';
+            document.getElementById('newStudentPlan').value = student.plan || '1';
+
+            document.getElementById('memberModalTitle').innerText = 'Editar Perfil & Senha';
+            document.getElementById('memberModalBtn').innerText = 'Salvar Alterações';
+            
+            document.getElementById('memberModal').classList.remove('hidden'); 
+            document.getElementById('memberModal').classList.add('flex'); 
+        }
+
+        function saveStudent() {
+            const n = document.getElementById('newStudentName').value;
+            const u = document.getElementById('newStudentEmail').value.toLowerCase();
+            const p = document.getElementById('newStudentPass').value;
+            const g = document.getElementById('newStudentGoal').value;
+            const w = document.getElementById('newStudentWeight').value;
+            const tw = document.getElementById('newStudentTargetWeight').value;
+            
+            const planEl = document.getElementById('newStudentPlan');
+            const planMonths = planEl ? parseInt(planEl.value || '1') : 1;
+            
+            if(!n || !u || !p || !g) return showNotification('Erro', 'Preencha todos os campos e o objetivo', 'warn');
+            
+            const students = JSON.parse(localStorage.getItem('registeredStudents') || '[]');
+            
+            if(editingStudentId) {
+                const idx = students.findIndex(x => x.username === editingStudentId || x.email === editingStudentId);
+                if(idx !== -1) {
+                    students[idx].name = n;
+                    students[idx].username = u;
+                    students[idx].pass = p;
+                    students[idx].goal = g;
+                    students[idx].weight = w ? parseFloat(w) : null;
+                    students[idx].targetWeight = tw ? parseFloat(tw) : null;
+                    students[idx].plan = planMonths;
+                    
+                    const expDate = new Date();
+                    expDate.setMonth(expDate.getMonth() + planMonths);
+                    students[idx].expiresAt = expDate.toISOString();
+                    
+                    localStorage.setItem('registeredStudents', JSON.stringify(students));
+                    logActivity('Perfil/Senha atualizado:', n, 'alert');
+                    renderAdminList();
+                    closeMemberModal();
+                    showNotification('Sucesso', `Perfil de ${n} atualizado!`);
+                }
+                return;
+            }
+
+            const expDate = new Date();
+            expDate.setMonth(expDate.getMonth() + planMonths);
+
+            students.push({ 
+                name: n, 
+                username: u, 
+                pass: p, 
+                goal: g,
+                weight: w ? parseFloat(w) : null,
+                targetWeight: tw ? parseFloat(tw) : null,
+                role: 'student',
+                workout: '', 
+                blocked: false,
+                plan: planMonths,
+                expiresAt: expDate.toISOString()
+            });
+            localStorage.setItem('registeredStudents', JSON.stringify(students));
+            
+            logActivity('Nova aluna cadastrada:', n, 'alert');
+            
+            renderAdminList();
+            closeMemberModal();
+            showNotification('Sucesso', `${n} cadastrada com foco em ${g}!`);
+        }
+
+        function promoteToAdmin(id) {
+            const students = JSON.parse(localStorage.getItem('registeredStudents') || '[]');
+            const student = students.find(x => x.username === id || x.email === id);
+            if(!student) return;
+
+            const isPromoting = student.role !== 'admin';
+            showConfirm(
+                isPromoting ? 'Promover a Admin?' : 'Remover Admin?',
+                `Deseja realmente ${isPromoting ? 'promover' : 'rebaixar'} ${student.name}? Ela terá acesso total ao painel.`,
+                'shield',
+                'bg-premium-gold text-premium-black',
+                isPromoting ? 'Confirmar' : 'Rebaixar',
+                () => {
+                    student.role = isPromoting ? 'admin' : 'student';
+                    localStorage.setItem('registeredStudents', JSON.stringify(students));
+                    renderAdminList();
+                    showNotification('Sucesso', `${student.name} agora é ${student.role}.`, 'success');
+                    closeConfirmModal();
+                }
+            );
+        }
+
+        function toggleBlockStudent(id) {
+            const students = JSON.parse(localStorage.getItem('registeredStudents') || '[]');
+            const student = students.find(x => x.username === id || x.email === id);
+            if(!student) return;
+
+            const isBlocking = !student.blocked;
+            showConfirm(
+                isBlocking ? 'Bloquear Acesso?' : 'Liberar Acesso?',
+                `Deseja realmente ${isBlocking ? 'bloquear' : 'liberar'} o acesso de ${student.name}?`,
+                isBlocking ? 'lock' : 'unlock',
+                isBlocking ? 'bg-premium-gold text-premium-black' : 'bg-green-600 text-white',
+                isBlocking ? 'Bloquear' : 'Liberar',
+                () => {
+                    student.blocked = !student.blocked;
+                    localStorage.setItem('registeredStudents', JSON.stringify(students));
+                    renderAdminList();
+                    showNotification(student.blocked ? 'Bloqueada' : 'Liberada', `${student.name} teve o acesso atualizado.`, 'warn');
+                    closeConfirmModal();
+                }
+            );
+        }
+
+        function removeStudent(id) {
+            const students = JSON.parse(localStorage.getItem('registeredStudents') || '[]');
+            const student = students.find(x => x.username === id || x.email === id);
+            if(!student) return;
+
+            showConfirm(
+                'Remover Aluna?',
+                `Esta ação é permanente. Todos os dados de ${student.name} serão apagados.`,
+                'trash-2',
+                'bg-red-600 text-white',
+                'Remover Permanentemente',
+                () => {
+                    const filtered = students.filter(x => x.username !== id && x.email !== id);
+                    localStorage.setItem('registeredStudents', JSON.stringify(filtered));
+                    renderAdminList();
+                    showNotification('Removida', 'Aluna removida com sucesso.', 'warn');
+                    closeConfirmModal();
+                }
+            );
+        }
+
+        let pendingConfirmAction = null;
+
+        function showConfirm(title, msg, iconType, btnClass, btnText, onConfirm) {
+            const modal = document.getElementById('confirmModal');
+            const card = document.getElementById('confirmCard');
+            
+            document.getElementById('confirmTitle').innerText = title;
+            document.getElementById('confirmMessage').innerText = msg;
+            
+            const iconContainer = document.getElementById('confirmIconContainer');
+            if(iconType === 'trash-2') {
+                iconContainer.innerHTML = '<svg viewBox="0 0 24 24" class="w-12 h-12 fill-none stroke-current" stroke-width="1.5"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
+                iconContainer.className = "w-24 h-24 rounded-full mx-auto mb-8 flex items-center justify-center bg-red-500/10 text-red-500 border border-red-500/20";
+            } else if(iconType === 'shield') {
+                iconContainer.innerHTML = '<svg viewBox="0 0 24 24" class="w-12 h-12 fill-none stroke-current" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>';
+                iconContainer.className = "w-24 h-24 rounded-full mx-auto mb-8 flex items-center justify-center bg-premium-gold/10 text-premium-gold border border-premium-gold/20";
+            } else {
+                iconContainer.innerHTML = '<svg viewBox="0 0 24 24" class="w-12 h-12 fill-none stroke-current" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
+                iconContainer.className = "w-24 h-24 rounded-full mx-auto mb-8 flex items-center justify-center bg-premium-gold/10 text-premium-gold border border-premium-gold/20";
+            }
+            
+            const btn = document.getElementById('confirmBtnAction');
+            btn.className = `flex-1 py-5 rounded-2xl text-[10px] uppercase tracking-[0.2em] font-bold transition-all ${btnClass}`;
+            btn.innerText = btnText;
+            
+            pendingConfirmAction = onConfirm;
+            btn.onclick = (e) => {
+                e.stopPropagation();
+                if(pendingConfirmAction) pendingConfirmAction();
+                closeConfirmModal();
+            };
+
+            modal.style.display = 'flex';
+            setTimeout(() => {
+                card.classList.remove('scale-95', 'opacity-0');
+                card.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirmModal');
+            const card = document.getElementById('confirmCard');
+            card.classList.remove('scale-100', 'opacity-100');
+            card.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.style.display = 'none';
+                pendingConfirmAction = null;
+            }, 300);
+        }
+
+        // Global High-Performance Exercise Engine
+        const exerciseLibrary = {
+            'Perna_Quadriceps': ["Agachamento Livre", "Leg Press 45º", "Cadeira Extensora", "Cadeira Flexora", "Afundo Búlgaro", "Hack Machine", "Leg Press Horizontal", "Panturrilha em Pé", "Panturrilha Sentado"],
+            'Perna_Gluteos': ["Elevação Pélvica", "Stiff com Barra", "Levantamento Terra Sumô", "Cadeira Abdutora", "Adutora na Máquina", "Coice na Polia", "Agachamento Sumô", "Cadeira Flexora", "Panturrilha em Pé"],
+            'Costas': ["Puxada Alta Aberta", "Remada Curvada", "Remada Unilateral (Serrote)", "Puxada Triângulo", "Voador Dorsal", "Remada Cavalinho", "Puxada Barra Fixa", "Remada Sentada", "Pulldown com Corda"],
+            'Peito': ["Supino Reto com Halteres", "Supino Inclinado", "Fly Inclinado", "Crossover Polia Alta", "Flexão de Braços", "Supino Reto Barra", "Crucifixo Reto", "Peck Deck", "Dips (Paralelas)"],
+            'Ombros': ["Desenvolvimento Arnold", "Elevação Lateral", "Elevação Frontal", "Remada Alta", "Encolhimento", "Desenvolvimento com Barra", "Posterior de Ombro Polia", "Elevação Lateral Inclinada", "Desenvolvimento Halteres"],
+            'Braços': ["Tríceps Testa", "Tríceps Pulley Corda", "Tríceps Francês", "Rosca Direta Barra W", "Rosca Martelo", "Rosca Scott", "Tríceps Supinado", "Rosca Inclinada Halteres", "Rosca Concentrada", "Mergulho Banco"],
+            'HIIT/Queima': ["Burpees Explosivos", "Polichinelos Intensos", "Mountain Climbers", "Agachamento com Salto", "Salto Vertical", "Escalador", "Corrida Estacionária", "Jump Jacks", "Thrusters sem Peso"],
+            'Core': ["Prancha Dinâmica", "Abdominal Supra", "Abdominal Infra", "Prancha Lateral", "Bicicleta Abdominal", "Abdominal Remador", "Russian Twist", "Prancha Isométrica"],
+            'Mobilidade/Saúde': ["Caminhada em Ritmo Constante", "Alongamento Global", "Mobilidade de Quadril 90/90", "Mobilidade de Ombros", "Cat-Cow (Coluna)", "Agachamento em Cadeira", "Flexão na Parede", "Equilíbrio em uma Perna"]
+        };
+
+        const workoutSplits = {
+            'Academia': [
+                { focus: "QUADRÍCEPS & PANTURRILHA", lib: ['Perna_Quadriceps'] },
+                { focus: "PEITO & TRÍCEPS", lib: ['Peito', 'Braços'] },
+                { focus: "COSTA & BÍCEPS", lib: ['Costas', 'Braços'] },
+                { focus: "OMBRO ISOLADO", lib: ['Ombros'] },
+                { focus: "GLÚTEOS & PANTURRILHA", lib: ['Perna_Gluteos'] },
+                { focus: "FULL BODY ELITE", lib: ['HIIT/Queima'] },
+                { focus: "RECUPERAÇÃO ATIVA", lib: ['Mobilidade/Saúde'] }
+            ],
+            'Perda de Peso': [
+                { focus: "QUEIMA FAT (HIIT)", lib: ['HIIT/Queima'] },
+                { focus: "CIRCUITO CORE", lib: ['Core'] },
+                { focus: "CARDIO EXPLOSIVO", lib: ['HIIT/Queima'] },
+                { focus: "METABÓLICO INF.", lib: ['Perna_Quadriceps'] },
+                { focus: "MIX FUNCIONAL", lib: ['HIIT/Queima'] },
+                { focus: "DESAFIO 45 MIN", lib: ['HIIT/Queima'] },
+                { focus: "CAMINHADA RÍTMICA", lib: ['Mobilidade/Saúde'] }
+            ],
+            'Atividade Física': [
+                { focus: "MOBILIDADE TOTAL", lib: ['Mobilidade/Saúde'] },
+                { focus: "FORÇA FUNCIONAL", lib: ['Perna_Quadriceps'] },
+                { focus: "VITALIDADE CARDIO", lib: ['HIIT/Queima'] },
+                { focus: "POSTURA & EQUILÍBRIO", lib: ['Mobilidade/Saúde'] },
+                { focus: "ALONGAMENTO GLOBAL", lib: ['Mobilidade/Saúde'] },
+                { focus: "SAÚDE ATIVA", lib: ['Mobilidade/Saúde'] },
+                { focus: "RECOVERY & YOGA", lib: ['Mobilidade/Saúde'] }
+            ]
+        };
+
+        function getDailyMixedWorkout() {
+            const now = new Date();
+            const dayOfWeek = now.getDay();
+            const goal = currentUser.goal || 'Academia';
+            const split = workoutSplits[goal] || workoutSplits['Academia'];
+            const config = split[dayOfWeek];
+            
+            // Handle multiple libraries for combined days
+            let pool = [];
+            config.lib.forEach(key => {
+                pool = pool.concat(exerciseLibrary[key] || []);
+            });
+
+            const exercises = [...pool].sort(() => 0.5 - Math.random()).slice(0, 5);
+            
+            let workout = `${config.focus}<br>`;
+            exercises.forEach(ex => workout += `• ${ex}<br>`);
+            
+            const isLower = config.focus.includes('PERNA') || config.focus.includes('GLÚTEO') || config.focus.includes('QUADRÍCEPS');
+            workout += `• CARDIO: ${Math.random() > 0.5 ? 'Esteira' : 'Bicicleta'} (${isLower ? '10-12' : '15-20'} min)`;
+            
+            return workout;
+        }
+
+        async function smartGenerateIA() {
+            const area = document.getElementById('workoutText');
+            const studentLabel = document.getElementById('targetStudentName').innerText;
+            const studentName = studentLabel.split(': ')[1];
+            
+            const students = JSON.parse(localStorage.getItem('registeredStudents') || '[]');
+            const student = students.find(x => x.name === studentName);
+            const goal = student ? student.goal : 'Academia';
+            
+            area.value = "SINCRONIZANDO COM BASE DE DADOS...";
+            area.classList.add('animate-pulse', 'text-premium-gold');
+            
+            showNotification('IA Conectada', 'Gerando planejamento semanal isolado...', 'success');
+
+            setTimeout(() => {
+                area.classList.remove('animate-pulse', 'text-premium-gold');
+                const days = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB', 'DOM'];
+                let fullRoutine = "";
+                const goalData = workoutSplits[goal] || workoutSplits['Academia'];
+                
+                days.forEach((day, idx) => {
+                    const config = goalData[idx];
+                    
+                    // Handle multiple libraries for combined days
+                    let pool = [];
+                    config.lib.forEach(key => {
+                        pool = pool.concat(exerciseLibrary[key] || []);
+                    });
+
+                    const selection = [...pool].sort(() => 0.5 - Math.random()).slice(0, 5);
+
+                    fullRoutine += `${day}: ${config.focus}\n`;
+                    selection.forEach(ex => fullRoutine += `• ${ex} (4x12)\n`);
+                    
+                    const isLower = config.focus.includes('PERNA') || config.focus.includes('GLÚTEO') || config.focus.includes('QUADRÍCEPS');
+                    fullRoutine += `• CARDIO: ${Math.random() > 0.5 ? 'Esteira' : 'Bicicleta'} (${isLower ? '10-12' : '15-20'} min)\n\n`;
+                });
+
+                area.value = fullRoutine;
+                showNotification('Sucesso', 'Planilha gerada com sucesso!');
+            }, 1000);
+        }
+
+
+        function generateAutoWorkout(goal) {
+            const routines = {
+                'Hipertrofia': 'Seg: Agachamento Livre 4x12<br>Ter: Supino Inclinado 3x10<br>Qua: Levantamento Terra 4x8<br>Qui: Desenvolvimento 3x12<br>Sex: Remada Curvada 4x10',
+                'Emagrecimento': 'Seg: Circuito Funcional 45min<br>Ter: Corrida Intervalada 30min<br>Qua: Treino Hiit 20min<br>Qui: Caminhada Rápida 1h<br>Sex: Natação 40min',
+                'Definição': 'Seg: Leg Press + Extensora 4x15<br>Ter: Puxada Frente + Remada 4x12<br>Qua: Abdominais Supra/Infra 4x20<br>Qui: Elevação Lateral 4x15<br>Sex: Cardio 40min'
+            };
+            return routines[goal] || routines['Hipertrofia'];
+        }
+
+        function openWorkoutModal(id) {
+            selectedStudentEmail = id; 
+            const students = JSON.parse(localStorage.getItem('registeredStudents') || '[]');
+            const s = students.find(x => x.username === id || x.email === id);
+            if(!s) return;
+            document.getElementById('targetStudentName').innerText = `Definindo treino para: ${s.name}`;
+            document.getElementById('workoutText').value = (s.workout || '').replace(/<br>/g, '\n');
+            document.getElementById('workoutModal').classList.remove('hidden');
+            document.getElementById('workoutModal').classList.add('flex');
+        }
+
+        function closeWorkoutModal() { document.getElementById('workoutModal').classList.add('hidden'); }
+
+        function confirmWorkout() {
+            const text = document.getElementById('workoutText').value;
+            const students = JSON.parse(localStorage.getItem('registeredStudents') || '[]');
+            const idx = students.findIndex(x => x.username === selectedStudentEmail || x.email === selectedStudentEmail);
+            if(idx !== -1) {
+                const studentName = students[idx].name;
+                students[idx].workout = text.replace(/\n/g, '<br>');
+                localStorage.setItem('registeredStudents', JSON.stringify(students));
+                logActivity('Plano de treino atualizado para', studentName, 'alert');
+                closeWorkoutModal();
+                renderAdminList();
+                showNotification('Sucesso', 'Plano de treino atualizado!');
+            }
+        }
+
+        function logout() { 
+            localStorage.removeItem('savedUser');
+            location.reload(); 
+        }
+
+        function toggleSidebar() {
+            const sb = document.getElementById('sidebar');
+            const icon = document.getElementById('menuIcon');
+            const isHidden = sb.classList.contains('-translate-x-full');
+            
+            if(isHidden) {
+                sb.classList.remove('-translate-x-full');
+                sb.classList.add('translate-x-0');
+            } else {
+                sb.classList.add('-translate-x-full');
+                sb.classList.remove('translate-x-0');
+            }
+        }
+    </script>
+</body>
+</html>
